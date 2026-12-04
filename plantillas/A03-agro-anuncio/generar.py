@@ -14,18 +14,32 @@ Ficha:
   "titulo": "Decisiones financieras **para tu campaña**",
   "items": ["Comercialización de granos y coberturas.", "Con asesores idóneos matriculados."],   # opcional
   "cta": "Consultá para recibir asesoramiento",               # opcional
-  "foto": "/mnt/session/uploads/campo.jpg"                # foto de campo adjunta (JPG o PNG)
+  "foto": "/mnt/session/uploads/campo.jpg",               # foto de campo adjunta (JPG o PNG)
+  "contacto": "+54 9 11 0000-0000"                        # opcional: solo el WhatsApp de marketing que da la consola
 }"""
 import re, sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from comun import Ficha, t, pagina, svg_kit, ejecutar, foto_uri, es_imagen, CORAL, VIOLETA, BLANCO
 
-CAMPOS = {"palabra", "etiqueta", "titulo", "items", "cta", "foto"}
+CAMPOS = {"palabra", "etiqueta", "titulo", "items", "cta", "foto", "contacto"}
 LOGO = "agro-logo-vertical-blanco.png"
 PIE = "Un área de Insider Finance · Agente Productor CNV Mat. 1581"
 LLAMADO = "Consultá para recibir asesoramiento"
 C = "238,117,99"
 FILTRO = (f"linear-gradient(to bottom, rgba({C},0.55) 0%, rgba({C},0.08) 18%, rgba({C},0.30) 36%, "
           f"rgba({C},0.86) 52%, rgba({C},0.95) 100%)")
+
+
+RE_TEL = re.compile(r"^\+?[0-9][0-9 \-]{7,18}[0-9]$")
+NUMERO_CLIENTES = "5491172374932"   # WhatsApp de clientes del manual: nunca va en piezas públicas
+
+def validar_contacto(d, f):
+    c = d.get("contacto")
+    if c in (None, ""):
+        return
+    if not isinstance(c, str) or not RE_TEL.match(c):
+        f.errores.append("contacto: solo el número de WhatsApp de marketing (dígitos, espacios, guiones y + inicial).")
+    elif re.sub(r"\D", "", c).endswith(NUMERO_CLIENTES[-10:]):
+        f.errores.append("contacto: ese es el WhatsApp de clientes; en piezas públicas va solo el de marketing.")
 
 
 def validar(d):
@@ -38,6 +52,7 @@ def validar(d):
     cta = d.get("cta") or ""
     if re.search(r"\d{6,}|\d[\d\s\-]{8,}\d", cta) or re.search(r"\basesor(a|es|as)?\b", cta.lower()):
         f.errores.append("cta: sin números de teléfono ni \"tu asesor\". Usá \"Consultá para recibir asesoramiento\".")
+    validar_contacto(d, f)
     if not es_imagen(d.get("foto")):
         f.errores.append("foto: falta la foto de campo adjunta (ruta a un JPG o PNG en /mnt/session/uploads/).")
     return f.errores
@@ -56,6 +71,7 @@ def armar(d, kit):
     .item svg {{ width:48px; height:48px; flex-shrink:0; }}
     .cta {{ align-self:flex-start; background:{BLANCO}; color:{CORAL}; border-radius:44px; padding:22px 40px; font-size:32px; white-space:nowrap; }}
     .blanco svg {{ filter:brightness(0) invert(1); -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 45%); mask-image:linear-gradient(to right, transparent 0%, #000 45%); }}   /* hexágonos en blanco sobre la foto (pedido de marketing) */
+    .tel {{ color:{BLANCO}; font-size:34px; }}
     .pie {{ position:absolute; left:100px; right:100px; top:1745px; font-size:26px; color:{BLANCO}; text-align:center; }}
     """
     tilde = (f'<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="{BLANCO}"/>'
@@ -67,6 +83,8 @@ def armar(d, kit):
     items = "".join(f'<div class="item">{tilde}<span>{t(x)}</span></div>' for x in d.get("items", []))
     items = f"<div>{items}</div>" if items else ""
     cta = f'<div class="cta tit">{t(d.get("cta") or LLAMADO)}</div>'
+    if d.get("contacto"):
+        cta += f'<div class="tel">WhatsApp {t(d["contacto"])}</div>'
     cuerpo = f"""{foto}<div class="esq-sd blanco">{svg_kit(kit, "hexagonos-esquina-sup-der.svg")}</div>{logo}
     <div class="marco ajusta" data-campo="palabra/titulo/items/cta"><div class="palabra encoge-alto" data-max="260">{t(d["palabra"])}</div>{etq}
     <div class="titulo tit encoge">{t(d['titulo'])}</div>{items}{cta}</div><div class="pie">{PIE}</div>"""

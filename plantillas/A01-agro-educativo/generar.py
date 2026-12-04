@@ -16,7 +16,8 @@ Ficha:
   "foto": "/mnt/session/uploads/campo.jpg",                          # foto de campo adjunta (JPG o PNG)
   "laminas": [{"titulo": "Opción 1 — **Vender** y colocar el dinero a tasa", "texto": "..."}],
   "cierre": {"titulo": "Lo decidís vos, con números claros"},
-  "valores_al": "25/11/2026, 17:00"                                  # opcional
+  "valores_al": "25/11/2026, 17:00",                                 # opcional
+  "contacto": "+54 9 11 0000-0000"                                    # opcional: solo el WhatsApp de marketing que da la consola
 }
 En títulos de las láminas blancas y del cierre, **así** va en coral.
 Genera <nombre>-01.png, <nombre>-02.png, ... y <nombre>.pdf con todas las láminas."""
@@ -35,11 +36,24 @@ RECURSOS = [LOGO_COLOR, LOGO_BLANCO, LOGO_CIERRE, "hexagonos-esquina-sup-der.svg
 C = "238,117,99"   # coral en RGB, para los filtros sobre la foto
 FILTRO_CORAL = (f"linear-gradient(to bottom, rgba({C},0.55) 0%, rgba({C},0.10) 26%, rgba({C},0.35) 45%, "
                 f"rgba({C},0.88) 68%, rgba({C},0.95) 100%)")
+
+RE_TEL = re.compile(r"^\+?[0-9][0-9 \-]{7,18}[0-9]$")
+NUMERO_CLIENTES = "5491172374932"   # WhatsApp de clientes del manual: nunca va en piezas públicas
+
+def validar_contacto(d, f):
+    c = d.get("contacto")
+    if c in (None, ""):
+        return
+    if not isinstance(c, str) or not RE_TEL.match(c):
+        f.errores.append("contacto: solo el número de WhatsApp de marketing (dígitos, espacios, guiones y + inicial).")
+    elif re.sub(r"\D", "", c).endswith(NUMERO_CLIENTES[-10:]):
+        f.errores.append("contacto: ese es el WhatsApp de clientes; en piezas públicas va solo el de marketing.")
+
 FILTRO_BLANCO = "linear-gradient(to bottom, rgba(255,255,255,0.80) 0%, rgba(255,255,255,0.93) 40%, rgba(255,255,255,0.96) 100%)"
 
 
 def validar(d):
-    f = Ficha(d, {"tema", "bajada", "foto", "laminas", "cierre", "valores_al"})
+    f = Ficha(d, {"tema", "bajada", "foto", "laminas", "cierre", "valores_al", "contacto"})
     f.texto("tema", 70, ayuda="La pregunta o tema de la portada, con lo agro adelante.")
     f.texto("bajada", 90, obligatorio=False, ayuda="Una línea más chica debajo del tema.")
     f.texto("valores_al", 40, obligatorio=False, ayuda="Fecha y hora de corte de las cifras, ej. '25/11/2026, 17:00'.")
@@ -54,6 +68,7 @@ def validar(d):
                 f.errores.append(f"laminas[{i}]: lleva 'titulo' y 'texto'."); continue
             if not 0 < len(x["titulo"]) <= 60: f.errores.append(f"laminas[{i}].titulo: hasta 60 caracteres.")
             if not 0 < len(x["texto"]) <= 260: f.errores.append(f"laminas[{i}].texto: hasta 260 caracteres.")
+    validar_contacto(d, f)
     c = d.get("cierre")
     if not isinstance(c, dict) or set(c) != {"titulo"}:
         f.errores.append("cierre: lleva solo 'titulo' (el llamado es fijo: \"Consultá para recibir asesoramiento\").")
@@ -77,6 +92,8 @@ def armar(d, kit):
         return (f'<img class="abs" src="{foto}" style="left:0;top:0;width:{W}px;height:{H}px;object-fit:cover">'
                 f'<div class="abs" style="left:0;top:0;width:{W}px;height:{H}px;background:{filtro}"></div>')
 
+    contacto = f'WhatsApp {t(d["contacto"])}<br>' if d.get("contacto") else ""
+    pos_web = "top:995px;line-height:1.5;" if contacto else "top:1030px;"
     sin_coral = lambda s: s.replace('class="res"', 'class="res" style="color:inherit"')
     bajada = (f'<div style="font-size:40px;line-height:1.3;color:{BLANCO}">{t(d["bajada"])}</div>'
               if d.get("bajada") else "")
@@ -106,7 +123,7 @@ def armar(d, kit):
       <div class="txt ajusta" data-campo="lámina {n}" style="left:90px;top:460px;width:900px;height:520px;justify-content:center;align-items:center;text-align:center;gap:52px">
         <div class="tit encoge" style="font-size:74px;line-height:1.12;color:{VIOLETA}">{t(d["cierre"]["titulo"])}</div>
         <div class="llam tit">{LLAMADO}</div></div>
-      <div class="abs" style="left:90px;top:1030px;width:900px;text-align:center;font-size:28px;color:{VIOLETA}">www.insiderfinance.com.ar</div>
+      <div class="abs" style="left:90px;{pos_web}width:900px;text-align:center;font-size:28px;color:{VIOLETA}">{contacto}www.insiderfinance.com.ar</div>
       {pie(VIOLETA)}</div>''')
     css = f"""
     * {{ box-sizing:border-box; margin:0; padding:0; font-feature-settings:"calt" 0; }}
