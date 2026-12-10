@@ -135,9 +135,7 @@ def validar(d):
             if d.get("seccion") == "Índices" and isinstance(f, dict):
                 patron = RE_DOLARES if f.get("nombre") == "MSCI" else RE_PUNTOS
             fila_ok(f, f"filas[{i}]", patron)
-    if d.get("seccion") == "Índices":
-        if "riesgo_pais" not in d:
-            e.append("riesgo_pais: es obligatorio en la versión Índices.")
+    # riesgo_pais: opcional en Índices (Jano, 10/12/2026); sin el dato, la placa sale sin ese recuadro
     if "riesgo_pais" in d:
         fila_ok(d["riesgo_pais"], "riesgo_pais", RE_RIESGO)
     return e
@@ -230,6 +228,10 @@ def armar_svg(d, kit):
             f'<circle cx="963" cy="{cy}" r="31" fill="{BLANCO}"/>',
             flecha(963, cy, r["tendencia"], VIOLETA, tam=38),
         ]
+    if d["seccion"] == "Dólares":
+        # cartel fijo (Pablo y Chari, 10/12/2026): la placa muestra el valor de compra
+        partes.append(f'<text x="540" y="{sep + 70}" text-anchor="middle" font-family="Insider Sans Expanded Light" font-style="italic" '
+                      f'font-size="26" fill="{VIOLETA}">Valor de referencia: compra.</text>')
     partes.append(isotipo(kit))
     # Leyenda legal (marketing: va siempre en las placas diarias de dólar e índices)
     leyenda = d.get("leyenda", f"*Valores al cierre del {d['fecha']}, hora {d['hora']} hs.")
