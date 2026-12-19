@@ -1,0 +1,4 @@
+{"cifra": "pizarra", "corte": "2026-12-17 13:30", "consultado": "2026-12-17 13:42", "fuente": "Bolsa de Comercio de Rosario", "estado": "ok",
+ "valores": [{"grano": "soja", "ars_t": 485000, "usd_t": 336.5, "fecha": "2026-12-17", "ars_t_anterior": 480000},
+             {"grano": "maiz", "ars_t": 245000, "usd_t": 170, "fecha": "2026-12-17", "ars_t_anterior": 247500},
+             {"grano": "trigo", "ars_t": 255500, "usd_t": 177.3, "fecha": "2026-12-17", "ars_t_anterior": 255500}]}

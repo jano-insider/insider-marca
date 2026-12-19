@@ -159,3 +159,5 @@ plantillas/A01-agro-educativo/generar.py
 plantillas/A01-agro-educativo/ejemplo.json
 plantillas/A03-agro-anuncio/generar.py
 plantillas/A03-agro-anuncio/ejemplo.json
+plantillas/A02-agro-pizarra/generar.py
+plantillas/A02-agro-pizarra/ejemplo.json
