@@ -24,8 +24,8 @@ Controles (todo o nada; si algo está mal no genera y lista los errores):
 - granos: soja, maíz y trigo, sin repetir; de 1 a 3 filas (si la pizarra no fijó un grano, esa fila no va).
 - todas las filas de la misma fecha; precios mayores que cero.
 
-Opcional --dolar: el bloque DATO AGRO "dolar oficial" tal cual (cifra, estado ok, fuente BCRA o BNA, misma fecha que la
-pizarra). Agrega debajo de la tabla la línea "Dólar mayorista BCRA: $ X" (o "Dólar oficial BNA"), de referencia para
+Opcional --dolar: el bloque DATO AGRO "dolar mayorista" (BCRA) o "dolar oficial" (BNA) tal cual (estado ok, fuente
+oficial, misma fecha que la pizarra). Agrega debajo de la tabla la línea "Dólar mayorista BCRA: $ X" (o "Dólar oficial BNA"), de referencia para
 los US$/t. Si el bloque no pasa los controles, no se genera nada.
 
 Requisitos: fuentes del kit instaladas (Insider Sans Expanded y Numans) y agro-logo-vertical-color.png en --kit.
@@ -158,8 +158,9 @@ def validar_dolar(dol, fecha_pizarra):
     e = []
     if not isinstance(dol, dict):
         return ["dolar: el bloque tiene que ser un objeto JSON."], None, None, None
-    if str(dol.get("cifra", "")).lower() != "dolar oficial":
-        e.append("dolar.cifra: tiene que ser 'dolar oficial'.")
+    cifra = str(dol.get("cifra", "")).lower()
+    if cifra not in ("dolar mayorista", "dolar oficial"):
+        e.append("dolar.cifra: tiene que ser 'dolar mayorista' (BCRA) o 'dolar oficial' (BNA).")
     if dol.get("estado") != "ok":
         e.append(f"dolar.estado: '{dol.get('estado')}'. Solo sale un dato en 'ok'.")
     etiqueta = sigla = None
@@ -169,6 +170,10 @@ def validar_dolar(dol, fecha_pizarra):
             break
     if not etiqueta:
         e.append(f"dolar.fuente: '{dol.get('fuente')}' no es BCRA ni BNA (falta el dato oficial del dólar).")
+    elif cifra == "dolar mayorista" and sigla != "BCRA":
+        e.append("dolar: el mayorista tiene que venir del BCRA.")
+    elif cifra == "dolar oficial" and sigla == "BCRA":
+        etiqueta = "Dólar oficial BCRA"
     vals = dol.get("valores")
     if not isinstance(vals, list) or len(vals) != 1 or not isinstance(vals[0], dict):
         e.append("dolar.valores: tiene que traer un solo valor.")
@@ -325,7 +330,7 @@ def main():
     ap.add_argument("--kit", required=True, help="carpeta con agro-logo-vertical-color.png")
     ap.add_argument("--salida", required=True)
     ap.add_argument("--nombre", required=True)
-    ap.add_argument("--dolar", help="opcional: bloque DATO AGRO 'dolar oficial' (BCRA o BNA)")
+    ap.add_argument("--dolar", help="opcional: bloque DATO AGRO 'dolar mayorista' (BCRA) o 'dolar oficial' (BNA)")
     a = ap.parse_args()
 
     if not re.match(r"^[a-z0-9\-]{1,60}$", a.nombre):
