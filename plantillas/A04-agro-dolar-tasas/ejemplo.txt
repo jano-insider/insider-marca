@@ -1,0 +1,8 @@
+DATO AGRO: dolar oficial
+{"cifra": "dolar oficial", "corte": "2026-12-22 10:20", "consultado": "2026-12-22 10:31", "fuente": "BNA (BCR, oficial)", "estado": "ok", "valores": [{"compra": 1595, "venta": 1645, "fecha": "2026-12-22"}]}
+DATO AGRO: dolar mayorista
+{"cifra": "dolar mayorista", "corte": "2026-12-22 10:20", "consultado": "2026-12-22 10:31", "fuente": "BCRA (A3500)", "estado": "ok", "valores": [{"valor": 1441.5, "fecha": "2026-12-22"}]}
+DATO AGRO: dolar mep
+{"cifra": "dolar mep", "corte": "2026-12-22 10:25", "consultado": "2026-12-22 10:31", "fuente": "A3 Market Data (MAE, oficial)", "estado": "ok", "valores": [{"valor": 1520.3, "fecha": "2026-12-22"}]}
+DATO AGRO: caucion
+{"cifra": "caucion", "corte": "2026-12-22 10:25", "consultado": "2026-12-22 10:31", "fuente": "A3 Market Data (MAE, oficial)", "estado": "ok", "valores": [{"tramo_dias": 1, "plazo_operado": 1, "tna": 28.5, "monto_ars": 150000000000}]}

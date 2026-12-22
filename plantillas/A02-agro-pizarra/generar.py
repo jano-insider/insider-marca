@@ -24,7 +24,7 @@ Controles (todo o nada; si algo está mal no genera y lista los errores):
 - granos: soja, maíz y trigo, sin repetir; de 1 a 3 filas (si la pizarra no fijó un grano, esa fila no va).
 - todas las filas de la misma fecha; precios mayores que cero.
 
-Opcional --dolar: el bloque DATO AGRO "dolar mayorista" (BCRA) o "dolar oficial" (BNA) tal cual (estado ok, fuente
+Opcional --dolar: el bloque DATO AGRO "dolar mayorista" (BCRA) o "dolar oficial" (BNA; con compra y venta usa la venta) tal cual (estado ok, fuente
 oficial, misma fecha que la pizarra). Agrega debajo de la tabla la línea "Dólar mayorista BCRA: $ X" (o "Dólar oficial BNA"), de referencia para
 los US$/t. Si el bloque no pasa los controles, no se genera nada.
 
@@ -178,9 +178,12 @@ def validar_dolar(dol, fecha_pizarra):
     if not isinstance(vals, list) or len(vals) != 1 or not isinstance(vals[0], dict):
         e.append("dolar.valores: tiene que traer un solo valor.")
         return e, etiqueta, sigla, None
-    valor = numero(vals[0].get("valor"))
+    clave = "venta" if cifra == "dolar oficial" and "valor" not in vals[0] else "valor"
+    if clave == "venta" and etiqueta:
+        etiqueta += " (venta)"
+    valor = numero(vals[0].get(clave))
     if valor is None or valor <= 0:
-        e.append(f"dolar.valor: inválido ('{vals[0].get('valor')}').")
+        e.append(f"dolar.{clave}: inválido ('{vals[0].get(clave)}').")
     f = fecha_de(vals[0].get("fecha"))
     if not f:
         e.append(f"dolar.fecha: inválida ('{vals[0].get('fecha')}').")

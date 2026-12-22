@@ -161,3 +161,5 @@ plantillas/A03-agro-anuncio/generar.py
 plantillas/A03-agro-anuncio/ejemplo.json
 plantillas/A02-agro-pizarra/generar.py
 plantillas/A02-agro-pizarra/ejemplo.json
+plantillas/A04-agro-dolar-tasas/generar.py
+plantillas/A04-agro-dolar-tasas/ejemplo.txt
